@@ -2,10 +2,97 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  background: #04060c;
+  color: #e8edf5;
 }
 
 canvas {
   display: block;
+}
+
+#hud-toolbar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: 44vw;
+}
+
+#hud-toolbar button {
+  background: rgba(16, 18, 24, 0.88);
+  color: #dff4ff;
+  border: 1px solid rgba(130, 200, 255, 0.28);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+#hud-toolbar button:hover {
+  background: rgba(34, 48, 68, 0.94);
+  border-color: rgba(130, 220, 255, 0.65);
+}
+
+#hud-legend {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 1000;
+  background: rgba(16, 18, 24, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 11px;
+  color: #cfdce8;
+  max-width: 390px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+#hud-legend .legend-title {
+  font-weight: bold;
+  color: #aee;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+#hud-legend .legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-bottom: 5px;
+}
+
+#hud-legend .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#hud-legend .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+#hud-legend .legend-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #9cb3c9;
+  margin-bottom: 4px;
+}
+
+#hud-legend .legend-hint {
+  color: #7d93a8;
+  font-size: 10px;
 }
 
 /* Fira Sans Condensed */

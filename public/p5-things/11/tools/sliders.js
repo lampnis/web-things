@@ -18,12 +18,15 @@ class SliderTree {
     this.panel.style("width", "320px");
     this.panel.style("z-index", "1000");
 
+    this.panel.elt.addEventListener("mousedown", (e) => e.stopPropagation());
+    this.panel.elt.addEventListener("wheel", (e) => e.stopPropagation());
+
     let title = createElement("h3", panel_title);
     title.parent(this.panel);
     title.style("margin", "0 0 10px 0");
     title.style("font-family", "'Fira Sans Condensed', sans-serif !important");
     title.style("font-size", "16px");
-    title.style("color", "4DF");
+    title.style("color", "#4DF");
 
     this.groups = {};
     this.values = {};
@@ -80,7 +83,7 @@ class SliderTree {
     let label_span = createSpan(name);
     label_span.parent(label_row);
 
-    let val_span = createSpan(`${val}, ${comment}`);
+    let val_span = createSpan(comment ? `${val} (${comment})` : `${val}`);
     val_span.parent(label_row);
     val_span.style("color", "#8F8");
 
@@ -96,7 +99,7 @@ class SliderTree {
 
     let input = createInput(val.toString(), "number");
     input.parent(ctrl_row);
-    input.size(45);
+    input.size(52);
     input.style('font-family', 'sans-serif');
     input.style("font-size", "11px");
 
@@ -106,7 +109,7 @@ class SliderTree {
     const update_val = (v) => {
       slider.value(v);
       input.value(v);
-      val_span.html(`${v} (${comment})`);
+      val_span.html(comment ? `${v} (${comment})` : `${v}`);
     };
 
     input.input(() => update_val(parseFloat(input.value()) || 0));

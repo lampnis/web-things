@@ -1,44 +1,68 @@
+/**
+ * Zero-GC Intrusive Linked-List Uniform Spatial Grid.
+ * Wraps horizontally across the planetary longitude seam.
+ */
 class SpatialGrid {
-  constructor(cell_size) {
-    this.cell_size = cell_size;
-    this.grid = new Map();
+  constructor(worldW, worldH, cellSize, maxEntities) {
+    this.worldW = worldW;
+    this.worldH = worldH;
+    this.cellSize = cellSize;
+    this.invCell = 1.0 / cellSize;
+    this.cols = Math.max(1, Math.ceil(worldW / cellSize));
+    this.rows = Math.max(1, Math.ceil(worldH / cellSize));
+    this.numCells = this.cols * this.rows;
+    this.head = new Int32Array(this.numCells);
+    this.next = new Int32Array(maxEntities);
+    this.clear();
   }
 
   clear() {
-    this.grid.clear();
+    this.head.fill(-1);
   }
 
-  _key(cx, cy) {
-    return `${cx}, ${cy}`;
+  insert(id, x, y) {
+    let cx = Math.floor(x * this.invCell) % this.cols;
+    if (cx < 0) cx += this.cols;
+    let cy = Math.floor(y * this.invCell);
+    if (cy < 0) cy = 0;
+    else if (cy >= this.rows) cy = this.rows - 1;
+
+    const cell = cy * this.cols + cx;
+    this.next[id] = this.head[cell];
+    this.head[cell] = id;
   }
 
-  insert(entity) {
-    const cx = Math.floor(entity.position.x / this.cell_size);
-    const cy = Math.floor(entity.position.y / this.cell_size);
-    const key = this._key(cx, cy);
+  queryInto(x, y, outArray, maxResults) {
+    let cx = Math.floor(x * this.invCell) % this.cols;
+    if (cx < 0) cx += this.cols;
+    let cy = Math.floor(y * this.invCell);
+    if (cy < 0) cy = 0;
+    else if (cy >= this.rows) cy = this.rows - 1;
 
-    if (!this.grid.has(key)) {
-      this.grid.set(key, []);
-    }
-    this.grid.get(key).push(entity);
-  }
+    let count = 0;
+    const cols = this.cols;
+    const rows = this.rows;
+    const head = this.head;
+    const next = this.next;
 
-  get_nearby(entity) {
-    const cx = Math.floor(entity.position.x / this.cell_size);
-    const cy = Math.floor(entity.position.y / this.cell_size);
-    const nearby = [];
+    for (let dy = -1; dy <= 1; dy++) {
+      const ny = cy + dy;
+      if (ny < 0 || ny >= rows) continue;
+      const rowOff = ny * cols;
 
-    for (let x = -1; x <= 1; x++) {
-      for (let y = -1; y <= 1; y++) {
-        const key = this._key(cx + x, cy + y);
-        if (this.grid.has(key)) {
-          const cell = this.grid.get(key);
-          for (let i = 0; i < cell.length; i++) {
-            nearby.push(cell[i]);
-          }
+      for (let dx = -1; dx <= 1; dx++) {
+        let nx = cx + dx;
+        if (nx < 0) nx += cols;
+        else if (nx >= cols) nx -= cols;
+
+        let curr = head[rowOff + nx];
+        while (curr !== -1) {
+          outArray[count++] = curr;
+          if (count >= maxResults) return count;
+          curr = next[curr];
         }
       }
     }
-    return nearby;
+    return count;
   }
 }
